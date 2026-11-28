@@ -121,6 +121,7 @@ function issue(number: number, fields: Partial<SnapshotIssue> = {}): SnapshotIss
     subIssues: [],
     openBlockers: [],
     pullRequests: [],
+    boardItem: null,
     ...fields,
   };
 }
@@ -281,4 +282,42 @@ test("each recommendation comes with a one-line reason", () => {
     [81, "Spec #81 is the oldest with no tickets yet, and no ticket can be started."],
     [80, "#80 is the oldest idea, and no review, ticket or spec can be started."],
   ]);
+});
+
+// Board sync (#29): the truth wins, so each card whose Status differs from its
+// planned column is moved, and each issue missing from the board is added.
+
+test("sync: a card in the wrong column produces exactly one move, from its current Status to the planner's column", () => {
+  const snapshot = snapshotOf(
+    issue(90, { labels: ["ready-for-agent"], boardItem: { status: "Backlog" } }),
+    issue(91, { title: "Idea", boardItem: { status: "Backlog" } }),
+  );
+  assert.deepEqual(plan(snapshot).sync, [{ kind: "move", issue: 90, from: "Backlog", to: "Ready" }]);
+});
+
+test("sync: an open issue missing from the board produces exactly one add, with the planner's column", () => {
+  const snapshot = snapshotOf(
+    issue(92, { labels: ["ready-for-agent"], pullRequests: [{ number: 400, state: "OPEN" }] }),
+    issue(93, { title: "Idea", boardItem: { status: "Backlog" } }),
+  );
+  assert.deepEqual(plan(snapshot).sync, [{ kind: "add", issue: 92, to: "In review" }]);
+});
+
+test("sync: a board that already matches produces no actions", () => {
+  const matching = plan({
+    issues: [
+      issue(94, { title: "Idea", boardItem: { status: "Backlog" } }),
+      issue(95, { labels: ["ready-for-agent"], parent: 97, boardItem: { status: "Ready" } }),
+      issue(96, { labels: ["ready-for-agent"], parent: 97, boardItem: { status: "In progress" } }),
+      issue(97, { title: "Spec: with tickets", subIssues: [95, 96], boardItem: { status: "In progress" } }),
+      issue(98, { labels: ["ready-for-agent"], pullRequests: [{ number: 401, state: "OPEN" }], boardItem: { status: "In review" } }),
+    ],
+    branches: ["feat/96-started"],
+  });
+  assert.deepEqual(matching.sync, []);
+});
+
+test("sync: a card on the board with no Status is moved from none to the planner's column", () => {
+  const snapshot = snapshotOf(issue(99, { title: "Idea", boardItem: { status: null } }));
+  assert.deepEqual(plan(snapshot).sync, [{ kind: "move", issue: 99, from: null, to: "Backlog" }]);
 });

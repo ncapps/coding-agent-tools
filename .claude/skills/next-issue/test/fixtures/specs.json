@@ -4,6 +4,7 @@
     {
       "number": 20,
       "title": "Spec: board and next-issue skill",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["ready-for-agent"],
       "parent": null,
@@ -14,6 +15,7 @@
     {
       "number": 21,
       "title": "First ticket of #20",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["ready-for-agent"],
       "parent": 20,
@@ -24,6 +26,7 @@
     {
       "number": 22,
       "title": "Second ticket of #20",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["ready-for-human"],
       "parent": 20,
@@ -34,6 +37,7 @@
     {
       "number": 23,
       "title": "Spec: waiting for tickets",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["ready-for-agent"],
       "parent": null,
@@ -44,6 +48,7 @@
     {
       "number": 24,
       "title": "Untitled epic with tickets",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["ready-for-agent"],
       "parent": null,
@@ -54,6 +59,7 @@
     {
       "number": 25,
       "title": "Only ticket of #24",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["ready-for-agent"],
       "parent": 24,
@@ -64,6 +70,7 @@
     {
       "number": 26,
       "title": "An idea to grill",
+      "boardItem": null,
       "state": "OPEN",
       "labels": ["needs-triage"],
       "parent": null,

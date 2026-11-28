@@ -23,6 +23,8 @@ export interface SnapshotIssue {
   openBlockers: number[];
   /** Pull requests that close this issue. */
   pullRequests: { number: number; state: PullRequestState }[];
+  /** The issue's item on the board, or null when the issue isn't on it. */
+  boardItem: { status: string | null } | null;
 }
 
 export type PullRequestState = "OPEN" | "CLOSED" | "MERGED";
@@ -39,7 +41,14 @@ export interface Plan {
   recommendation: number | null;
   /** One line: why the recommendation was chosen, or why there is none. */
   reason: string;
+  /** What the board needs to match the cards' columns, in snapshot order. Empty when it already matches. */
+  sync: SyncAction[];
 }
+
+/** A change to the board: add an issue in a column, or move its card from its current Status (null: none). */
+export type SyncAction =
+  | { kind: "add"; issue: number; to: Column }
+  | { kind: "move"; issue: number; from: string | null; to: Column };
 
 export interface Card {
   number: number;
@@ -84,7 +93,15 @@ export function plan(snapshot: Snapshot): Plan {
     cards,
     recommendation: first?.number ?? null,
     reason: first?.reason ?? whyNothingToStart(cards),
+    sync: planned.flatMap(({ issue, card }) => syncActionsOf(issue, card)),
   };
+}
+
+/** The truth wins: an issue missing from the board is added, and a card whose Status differs from its column is moved. */
+function syncActionsOf(issue: SnapshotIssue, card: Card): SyncAction[] {
+  if (issue.boardItem === null) return [{ kind: "add", issue: issue.number, to: card.column }];
+  if (issue.boardItem.status === card.column) return [];
+  return [{ kind: "move", issue: issue.number, from: issue.boardItem.status, to: card.column }];
 }
 
 interface Candidate {
