@@ -4,8 +4,8 @@
 // Run from inside the repository: node .claude/skills/next-issue/scripts/board.ts [--panel]
 
 import { fetchSnapshot, type Board, type Fetched } from "./fetch.ts";
-import { COLUMNS, plan, type Card, type Flag, type SyncAction } from "./planner.ts";
-import { renderPanel } from "./panel.ts";
+import { COLUMNS, plan, type Card, type SyncAction } from "./planner.ts";
+import { flagText, renderPanel } from "./panel.ts";
 import { syncBoard, type SyncResult } from "./sync.ts";
 
 const asPanel = process.argv.slice(2).includes("--panel");
@@ -59,15 +59,6 @@ function cardRows(card: Card): string[] {
   const flags = card.flags.map((flag) => `  [${flagText(flag)}]`).join("");
   const title = `  ${number}  ${card.isSpec ? "[spec] " : ""}${card.title}${flags}`;
   return card.command === null ? [title] : [title, `${indent}${claudeLine(card.command)}`];
-}
-
-function flagText(flag: Flag): string {
-  switch (flag.kind) {
-    case "blocked":
-      return `blocked by ${flag.blockers.map((n) => `#${n}`).join(", ")}`;
-    case "waiting-on-you":
-      return "waiting on you";
-  }
 }
 
 /** A `claude "<command>"` line, safe to paste into a POSIX shell. */

@@ -98,7 +98,8 @@ function cardItem(card: Card): string {
   return `<li data-issue="${card.number}" class="nb-card"><span class="nb-num">#${card.number}</span><span class="nb-text">${escape(card.title)}${badges}</span>${button}</li>`;
 }
 
-function flagText(flag: Flag): string {
+/** A flag as the board shows it, in the panel and in the text. */
+export function flagText(flag: Flag): string {
   switch (flag.kind) {
     case "blocked":
       return `blocked by ${flag.blockers.map((n) => `#${n}`).join(", ")}`;
