@@ -17,14 +17,14 @@ export interface SyncResult {
 export function syncBoard(board: Board, actions: SyncAction[], cwd: string = process.cwd()): SyncResult {
   const missing = [...new Set(actions.map((action) => action.to))].filter((column) => !board.statusOptions.has(column));
   if (missing.length > 0) {
-    const error = new Error(`Project #${board.number} has no Status option ${missing.map((c) => `"${c}"`).join(", ")}, so nothing was synced.`);
+    const error = new Error(`The board (project #${board.number}) has no Status option ${missing.map((c) => `"${c}"`).join(", ")}, so nothing was synced.`);
     return { applied: [], error };
   }
   const applied: SyncAction[] = [];
   for (const action of actions) {
     try {
       const itemId = action.kind === "add" ? addItem(board, action.issue, cwd) : board.itemIds.get(action.issue);
-      if (itemId === undefined) throw new Error(`#${action.issue} has no item on project #${board.number}.`);
+      if (itemId === undefined) throw new Error(`#${action.issue} has no item on the board (project #${board.number}).`);
       setStatus(board, itemId, action.to, cwd);
       applied.push(action);
     } catch (cause) {

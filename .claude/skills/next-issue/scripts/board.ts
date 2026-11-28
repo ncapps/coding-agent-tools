@@ -2,11 +2,11 @@
 // the board as text, and the changes the sync made to the board.
 // Run from inside the repository: node .claude/skills/next-issue/scripts/board.ts
 
-import { fetchSnapshot, type Board } from "./fetch.ts";
+import { fetchSnapshot, type Board, type Fetched } from "./fetch.ts";
 import { COLUMNS, plan, type Card, type Flag, type SyncAction } from "./planner.ts";
 import { syncBoard, type SyncResult } from "./sync.ts";
 
-let fetched: ReturnType<typeof fetchSnapshot>;
+let fetched: Fetched;
 try {
   fetched = fetchSnapshot();
 } catch (error) {
@@ -32,7 +32,7 @@ const sections = COLUMNS.map((column) => {
 console.log([next.join("\n"), ...sections, syncSection(fetched.board, synced).join("\n")].join("\n\n"));
 if (synced.error !== null) {
   console.error(synced.error.message);
-  process.exit(1);
+  process.exitCode = 1; // Not process.exit(): it can cut off the board when stdout is a pipe.
 }
 
 function syncSection(board: Board, { applied, error }: SyncResult): string[] {

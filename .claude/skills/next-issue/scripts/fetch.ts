@@ -15,7 +15,6 @@ query($owner: String!, $name: String!) {
         id
         number
         title
-        url
         owner { ... on User { login } ... on Organization { login } }
         field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
       }
@@ -63,7 +62,6 @@ export interface Board {
   id: string;
   number: number;
   title: string;
-  url: string;
   /** Login of the user or organization that owns the project. */
   owner: string;
   /** The repo's URL; an issue's URL is `<repositoryUrl>/issues/<N>`. */
@@ -80,6 +78,12 @@ interface Repo {
   name: string;
 }
 
+/** What the fetcher gathers: the planner's input, and the board the syncer writes to. */
+export interface Fetched {
+  snapshot: Snapshot;
+  board: Board;
+}
+
 interface BoardPage {
   data: {
     repository: {
@@ -90,7 +94,6 @@ interface BoardPage {
           id: string;
           number: number;
           title: string;
-          url: string;
           owner: { login: string };
           field: { id: string; options: { id: string; name: string }[] } | Record<string, never> | null;
         }[];
@@ -138,16 +141,16 @@ interface BoardItem {
  * Fetches the snapshot and the board for the repository checked out in `cwd`.
  * Throws, before reading anything else, when no project or several are linked to the repo.
  */
-export function fetchSnapshot(cwd: string = process.cwd()): { snapshot: Snapshot; board: Board } {
-  const repo = JSON.parse(run("gh", ["repo", "view", "--json", "owner,name"], cwd)) as { owner: { login: string }; name: string };
-  const { owner, name } = { owner: repo.owner.login, name: repo.name };
-  const { board, items } = fetchBoard({ owner, name }, cwd);
-  const issues = fetchOpenIssues({ owner, name }, cwd).map((node) => toSnapshotIssue(node, items.get(node.number)));
+export function fetchSnapshot(cwd: string = process.cwd()): Fetched {
+  const view = JSON.parse(run("gh", ["repo", "view", "--json", "owner,name"], cwd)) as { owner: { login: string }; name: string };
+  const repo: Repo = { owner: view.owner.login, name: view.name };
+  const { board, items } = fetchBoard(repo, cwd);
+  const issues = fetchOpenIssues(repo, cwd).map((node) => toSnapshotIssue(node, items.get(node.number)));
   return { snapshot: { issues, branches: fetchBranches(cwd) }, board };
 }
 
 function fetchBoard(repo: Repo, cwd: string): { board: Board; items: Map<number, BoardItem> } {
-  const page = JSON.parse(graphql(BOARD_QUERY, { owner: repo.owner, name: repo.name }, cwd)) as BoardPage;
+  const page = JSON.parse(graphql(BOARD_QUERY, { ...repo }, cwd)) as BoardPage;
   const { url: repositoryUrl, projectsV2 } = page.data.repository;
   const slug = `${repo.owner}/${repo.name}`;
   if (projectsV2.totalCount === 0) {
@@ -159,14 +162,13 @@ function fetchBoard(repo: Repo, cwd: string): { board: Board; items: Map<number,
   }
   const project = projectsV2.nodes[0]!;
   if (project.field === null || !("options" in project.field)) {
-    throw new Error(`Project #${project.number} ${project.title} has no single-select Status field, so it can't be the board.`);
+    throw new Error(`The project linked to ${slug}, #${project.number} ${project.title}, has no single-select Status field, so it can't be the board.`);
   }
   const items = fetchBoardItems(project.id, slug, cwd);
   const board: Board = {
     id: project.id,
     number: project.number,
     title: project.title,
-    url: project.url,
     owner: project.owner.login,
     repositoryUrl,
     statusFieldId: project.field.id,
@@ -189,7 +191,7 @@ function fetchBoardItems(projectId: string, slug: string, cwd: string): Map<numb
 }
 
 function fetchOpenIssues(repo: Repo, cwd: string): IssueNode[] {
-  const pages = JSON.parse(graphql(ISSUES_QUERY, { owner: repo.owner, name: repo.name }, cwd, true)) as IssuesPage[];
+  const pages = JSON.parse(graphql(ISSUES_QUERY, { ...repo }, cwd, true)) as IssuesPage[];
   return pages.flatMap((page) => page.data.repository.issues.nodes);
 }
 
