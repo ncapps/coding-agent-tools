@@ -7,6 +7,7 @@
     {
       "number": 7,
       "title": "Spec: architect slice 1 — read-only decision graph and diagrams",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -32,6 +33,7 @@
     {
       "number": 9,
       "title": "How do we measure whether the architect improves human–LLM communication?",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "needs-triage"
@@ -44,6 +46,7 @@
     {
       "number": 11,
       "title": "Validate a decision graph file as a Claude Code hook would",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -56,6 +59,7 @@
     {
       "number": 12,
       "title": "Live decision graph page",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -70,6 +74,7 @@
     {
       "number": 13,
       "title": "The page survives bad edits",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -84,6 +89,7 @@
     {
       "number": 14,
       "title": "Decision detail on click",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -98,6 +104,7 @@
     {
       "number": 15,
       "title": "Switch between open planning sessions",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -112,6 +119,7 @@
     {
       "number": 16,
       "title": "Architecture and flow diagrams, highlighted by decision",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -126,6 +134,7 @@
     {
       "number": 17,
       "title": "Sequence diagrams",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -140,6 +149,7 @@
     {
       "number": 18,
       "title": "The page in the desktop app's Browser pane",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -154,6 +164,7 @@
     {
       "number": 19,
       "title": "Architect plugin with the decision-graph skill",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -168,6 +179,7 @@
     {
       "number": 20,
       "title": "/planning-session: start and resume",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -183,6 +195,7 @@
     {
       "number": 21,
       "title": "Close a planning session",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
@@ -198,6 +211,7 @@
     {
       "number": 22,
       "title": "Slice 1 acceptance run",
+      "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-human"

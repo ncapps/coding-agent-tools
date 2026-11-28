@@ -1,10 +1,20 @@
-// `/next-issue` entry point: fetch → plan, then print the recommendation and the board as text.
+// `/next-issue` entry point: fetch → plan → sync, then print the recommendation,
+// the board as text, and the changes the sync made to the board.
 // Run from inside the repository: node .claude/skills/next-issue/scripts/board.ts
 
-import { fetchSnapshot } from "./fetch.ts";
-import { COLUMNS, plan, type Card, type Flag } from "./planner.ts";
+import { fetchSnapshot, type Board, type Fetched } from "./fetch.ts";
+import { COLUMNS, plan, type Card, type Flag, type SyncAction } from "./planner.ts";
+import { syncBoard, type SyncResult } from "./sync.ts";
 
-const { cards, recommendation, reason } = plan(fetchSnapshot());
+let fetched: Fetched;
+try {
+  fetched = fetchSnapshot();
+} catch (error) {
+  console.error((error as Error).message);
+  process.exit(1);
+}
+const { cards, recommendation, reason, sync } = plan(fetched.snapshot);
+const synced = syncBoard(fetched.board, sync);
 const width = Math.max(0, ...cards.map((card) => `#${card.number}`.length));
 const indent = " ".repeat(2 + width + 2);
 
@@ -19,7 +29,24 @@ const sections = COLUMNS.map((column) => {
   return [`${column} (${inColumn.length})`, ...rows].join("\n");
 });
 
-console.log([next.join("\n"), ...sections].join("\n\n"));
+console.log([next.join("\n"), ...sections, syncSection(fetched.board, synced).join("\n")].join("\n\n"));
+if (synced.error !== null) {
+  console.error(synced.error.message);
+  process.exitCode = 1; // Not process.exit(): it can cut off the board when stdout is a pipe.
+}
+
+function syncSection(board: Board, { applied, error }: SyncResult): string[] {
+  const where = `project #${board.number} ${board.title}`;
+  if (applied.length === 0 && error === null) return [`Board sync: ${where} already matches`];
+  const count = `${applied.length} ${applied.length === 1 ? "change" : "changes"}`;
+  return [`Board sync: ${count} to ${where}${error === null ? "" : ", then stopped"}`, ...applied.map(changeRow)];
+}
+
+function changeRow(action: SyncAction): string {
+  const number = `#${action.issue}`.padEnd(width);
+  if (action.kind === "add") return `  ${number}  added to ${action.to}`;
+  return `  ${number}  moved ${action.from ?? "(no Status)"} → ${action.to}`;
+}
 
 function cardRows(card: Card): string[] {
   const number = `#${card.number}`.padEnd(width);
