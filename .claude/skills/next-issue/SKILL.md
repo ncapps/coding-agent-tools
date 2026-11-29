@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /next-issue
 
-Recommend the next issue with a one-line reason, then show the board: every open issue under its column (Backlog, Ready, In progress, In review, Done), worked out from live GitHub and git data. Each run first makes the board (the GitHub project linked to this repo) match those columns. Cards carry flags (blocked, waiting on you), and each card that can be started has the command that starts the right stage for it.
+Recommend the next issue with a one-line reason, then show the board: every open issue under its column (Backlog, Ready, In progress, In review, Done), worked out from live GitHub and git data. Each run first makes the board (the GitHub project linked to this repo) match those columns. Cards carry flags (blocked, waiting on you, and "all tickets done: close it" on an In progress spec whose sub-issues are all closed), and each card that can be started has the command that starts the right stage for it.
 
 In the Claude desktop app the board is an inline panel, and each card that can be started has a button that copies its command. In the terminal CLI it is text, with a `claude "<command>"` line per card.
 

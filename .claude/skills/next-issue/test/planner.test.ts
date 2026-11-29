@@ -119,6 +119,7 @@ function issue(number: number, fields: Partial<SnapshotIssue> = {}): SnapshotIss
     labels: [],
     parent: null,
     subIssues: [],
+    openSubIssues: [],
     openBlockers: [],
     pullRequests: [],
     boardItem: null,
@@ -158,6 +159,39 @@ test("a spec with tickets is In progress, has no click and is never recommended"
   assert.equal(card.column, "In progress");
   assert.equal(card.command, null);
   assert.equal(plan(snapshot).recommendation, 49);
+});
+
+test("a spec whose tickets are all closed stays In progress, flagged ready to close, with no click", () => {
+  // Like spec #24: every sub-issue closed, the spec still open. Closing it is the maintainer's call.
+  const snapshot = snapshotOf(
+    issue(24, { title: "Spec: board", subIssues: [27, 28, 29], openSubIssues: [], boardItem: { status: "In progress" } }),
+    issue(49, { title: "Idea", boardItem: { status: "Backlog" } }),
+  );
+  const card = cardOf(snapshot, 24);
+  assert.equal(card.column, "In progress");
+  assert.deepEqual(card.flags, [{ kind: "ready-to-close" }]);
+  assert.equal(card.command, null);
+  assert.equal(plan(snapshot).recommendation, 49);
+  assert.deepEqual(plan(snapshot).sync, [], "the flag doesn't move the card");
+});
+
+test("a spec with an open ticket is not flagged ready to close", () => {
+  const snapshot = snapshotOf(issue(30, { title: "Spec: half done", subIssues: [31, 32], openSubIssues: [32] }));
+  assert.deepEqual(cardOf(snapshot, 30).flags, []);
+});
+
+test("an In review spec whose tickets are all closed is not flagged: merging its pull request closes it", () => {
+  const snapshot = snapshotOf(
+    issue(33, { title: "Spec: last step", subIssues: [34], pullRequests: [{ number: 500, state: "OPEN" }] }),
+  );
+  const card = cardOf(snapshot, 33);
+  assert.equal(card.column, "In review");
+  assert.deepEqual(card.flags, []);
+  assert.notEqual(card.command, null);
+});
+
+test("an issue without sub-issues is never flagged ready to close", () => {
+  assert.deepEqual(cardOf(snapshotOf(issue(35, { title: "Spec: no tickets yet" })), 35).flags, []);
 });
 
 test("a spec without tickets has the to-tickets command", () => {
@@ -236,8 +270,8 @@ test("Ready recommendations: the oldest spec's tickets in sub-issue order, then 
   const snapshot = snapshotOf(
     ticket(57, 1), // Its spec is closed, so not on the board: it counts as a ticket without a spec.
     ticket(58, null),
-    issue(60, { title: "Spec: older", subIssues: [64, 62, 63] }),
-    issue(61, { title: "Spec: newer", subIssues: [66, 65] }),
+    issue(60, { title: "Spec: older", subIssues: [64, 62, 63], openSubIssues: [64, 62, 63] }),
+    issue(61, { title: "Spec: newer", subIssues: [66, 65], openSubIssues: [66, 65] }),
     ticket(62, 60),
     ticket(63, 60),
     ticket(64, 60),
@@ -254,12 +288,14 @@ test("with no clickable card there is no recommendation, and the reason says why
       issue(70, { labels: ["ready-for-agent"], openBlockers: [71] }),
       issue(71, { labels: ["needs-info"] }),
       issue(72, { labels: ["ready-for-agent"] }),
-      issue(73, { title: "Spec: with tickets", subIssues: [72] }),
+      issue(73, { title: "Spec: with tickets", subIssues: [72], openSubIssues: [72] }),
+      issue(74, { title: "Spec: all tickets closed", subIssues: [75] }),
     ],
     branches: ["feat/72-started"],
   });
   assert.equal(nothingToStart.recommendation, null);
-  assert.equal(nothingToStart.reason, "Nothing to start: 2 flagged, 2 in progress.");
+  // The ready-to-close spec #74 counts once, as in progress, not also as flagged.
+  assert.equal(nothingToStart.reason, "Nothing to start: 2 flagged, 3 in progress.");
 
   const empty = plan({ issues: [], branches: [] });
   assert.equal(empty.recommendation, null);
@@ -270,7 +306,7 @@ test("each recommendation comes with a one-line reason", () => {
   const snapshot = snapshotOf(
     issue(80, { title: "Idea" }),
     issue(81, { title: "Spec: no tickets" }),
-    issue(82, { title: "Spec: with tickets", subIssues: [83] }),
+    issue(82, { title: "Spec: with tickets", subIssues: [83], openSubIssues: [83] }),
     issue(83, { labels: ["ready-for-agent"], parent: 82 }),
     issue(84, { labels: ["ready-for-human"] }),
     issue(85, { labels: ["ready-for-agent"], pullRequests: [{ number: 300, state: "OPEN" }] }),
@@ -309,7 +345,7 @@ test("sync: a board that already matches produces no actions", () => {
       issue(94, { title: "Idea", boardItem: { status: "Backlog" } }),
       issue(95, { labels: ["ready-for-agent"], parent: 97, boardItem: { status: "Ready" } }),
       issue(96, { labels: ["ready-for-agent"], parent: 97, boardItem: { status: "In progress" } }),
-      issue(97, { title: "Spec: with tickets", subIssues: [95, 96], boardItem: { status: "In progress" } }),
+      issue(97, { title: "Spec: with tickets", subIssues: [95, 96], openSubIssues: [95, 96], boardItem: { status: "In progress" } }),
       issue(98, { labels: ["ready-for-agent"], pullRequests: [{ number: 401, state: "OPEN" }], boardItem: { status: "In review" } }),
     ],
     branches: ["feat/96-started"],

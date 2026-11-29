@@ -105,6 +105,8 @@ export function flagText(flag: Flag): string {
       return `blocked by ${flag.blockers.map((n) => `#${n}`).join(", ")}`;
     case "waiting-on-you":
       return "waiting on you";
+    case "ready-to-close":
+      return "all tickets done: close it";
   }
 }
 

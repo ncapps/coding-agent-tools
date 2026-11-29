@@ -9,6 +9,7 @@
       "labels": ["ready-for-agent"],
       "parent": null,
       "subIssues": [21, 22],
+      "openSubIssues": [21, 22],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -20,6 +21,7 @@
       "labels": ["ready-for-agent"],
       "parent": 20,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -31,6 +33,7 @@
       "labels": ["ready-for-human"],
       "parent": 20,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [21],
       "pullRequests": []
     },
@@ -42,6 +45,7 @@
       "labels": ["ready-for-agent"],
       "parent": null,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -53,6 +57,7 @@
       "labels": ["ready-for-agent"],
       "parent": null,
       "subIssues": [25],
+      "openSubIssues": [25],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -64,6 +69,7 @@
       "labels": ["ready-for-agent"],
       "parent": 24,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -75,6 +81,7 @@
       "labels": ["needs-triage"],
       "parent": null,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [],
       "pullRequests": []
     }

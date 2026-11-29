@@ -19,6 +19,8 @@ export interface SnapshotIssue {
   parent: number | null;
   /** Sub-issue numbers, in order. */
   subIssues: number[];
+  /** Numbers of the sub-issues that are still open, in order. */
+  openSubIssues: number[];
   /** Numbers of open issues that block this one. */
   openBlockers: number[];
   /** Pull requests that close this issue. */
@@ -60,7 +62,7 @@ export interface Card {
   command: string | null;
 }
 
-export type Flag = { kind: "blocked"; blockers: number[] } | { kind: "waiting-on-you" };
+export type Flag = { kind: "blocked"; blockers: number[] } | { kind: "waiting-on-you" } | { kind: "ready-to-close" };
 
 const READY_LABELS = ["ready-for-agent", "ready-for-human"];
 
@@ -71,7 +73,7 @@ export function plan(snapshot: Snapshot): Plan {
   const issuesWithBranch = issueNumbersInBranches(snapshot.branches);
   const planned = snapshot.issues.map((issue) => {
     const column = columnOf(issue, issuesWithBranch.has(issue.number));
-    const flags = flagsOf(issue);
+    const flags = flagsOf(issue, column);
     const card: Card = {
       number: issue.number,
       title: issue.title,
@@ -156,6 +158,7 @@ function whyNothingToStart(cards: Card[]): string {
   const open = cards.filter((card) => card.column !== "Done");
   if (open.length === 0) return "Nothing to start: there are no open issues.";
   const inProgress = open.filter((card) => card.column === "In progress").length;
+  // In progress cards count once, as in progress, flagged or not: a ready-to-close spec is still in progress.
   const flagged = open.filter((card) => card.column !== "In progress" && card.flags.length > 0).length;
   const counts = [
     [flagged, "flagged"],
@@ -164,11 +167,21 @@ function whyNothingToStart(cards: Card[]): string {
   return `Nothing to start: ${counts.filter(([count]) => count > 0).map(([count, label]) => `${count} ${label}`).join(", ")}.`;
 }
 
-function flagsOf(issue: SnapshotIssue): Flag[] {
+function flagsOf(issue: SnapshotIssue, column: Column): Flag[] {
   const flags: Flag[] = [];
   if (issue.openBlockers.length > 0) flags.push({ kind: "blocked", blockers: issue.openBlockers });
   if (issue.labels.includes("needs-info")) flags.push({ kind: "waiting-on-you" });
+  if (isReadyToClose(issue, column)) flags.push({ kind: "ready-to-close" });
   return flags;
+}
+
+/**
+ * An In progress spec whose sub-issues are all closed: the maintainer should close it.
+ * The card stays In progress until then (Done means closed), and the planner never closes it.
+ * An In review spec isn't flagged: merging its pull request closes it.
+ */
+function isReadyToClose(issue: SnapshotIssue, column: Column): boolean {
+  return column === "In progress" && issue.subIssues.length > 0 && issue.openSubIssues.length === 0;
 }
 
 function issueNumbersInBranches(branches: string[]): Set<number> {

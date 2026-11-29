@@ -27,6 +27,20 @@
         21,
         22
       ],
+      "openSubIssues": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -40,6 +54,7 @@
       ],
       "parent": null,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -53,6 +68,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [],
       "pullRequests": []
     },
@@ -66,6 +82,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         11
       ],
@@ -81,6 +98,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         12
       ],
@@ -96,6 +114,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         12
       ],
@@ -111,6 +130,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         12
       ],
@@ -126,6 +146,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         14
       ],
@@ -141,6 +162,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         16
       ],
@@ -156,6 +178,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         12
       ],
@@ -171,6 +194,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         11
       ],
@@ -186,6 +210,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         19,
         12
@@ -202,6 +227,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         20,
         17
@@ -218,6 +244,7 @@
       ],
       "parent": 7,
       "subIssues": [],
+      "openSubIssues": [],
       "openBlockers": [
         21,
         18,
