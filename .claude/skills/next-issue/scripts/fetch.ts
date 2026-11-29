@@ -48,7 +48,7 @@ query($owner: String!, $name: String!, $endCursor: String) {
         state
         labels(first: 100) { nodes { name } }
         parent { number }
-        subIssues(first: 100) { nodes { number } }
+        subIssues(first: 100) { nodes { number state } }
         blockedBy(first: 100) { nodes { number state } }
         closedByPullRequestsReferences(first: 100, includeClosedPrs: true) { nodes { number state } }
       }
@@ -122,7 +122,7 @@ interface IssueNode {
   state: "OPEN" | "CLOSED";
   labels: { nodes: { name: string }[] };
   parent: { number: number } | null;
-  subIssues: { nodes: { number: number }[] };
+  subIssues: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
   blockedBy: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
   closedByPullRequestsReferences: { nodes: { number: number; state: PullRequestState }[] };
 }
@@ -203,6 +203,7 @@ function toSnapshotIssue(node: IssueNode, boardItem: BoardItem | undefined): Sna
     labels: node.labels.nodes.map((label) => label.name),
     parent: node.parent?.number ?? null,
     subIssues: node.subIssues.nodes.map((sub) => sub.number),
+    openSubIssues: node.subIssues.nodes.filter((sub) => sub.state === "OPEN").map((sub) => sub.number),
     openBlockers: node.blockedBy.nodes.filter((b) => b.state === "OPEN").map((b) => b.number),
     pullRequests: node.closedByPullRequestsReferences.nodes.map((pr) => ({ number: pr.number, state: pr.state })),
     boardItem: boardItem === undefined ? null : { status: boardItem.status },

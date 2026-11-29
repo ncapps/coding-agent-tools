@@ -98,3 +98,28 @@ test("cards show their flags and mark specs", () => {
   assert.match(cardHtml(html, 7), /spec/);
   assert.doesNotMatch(cardHtml(html, 11), /blocked|spec/);
 });
+
+test("a spec whose tickets are all closed shows the ready-to-close flag", () => {
+  const html = renderPanel(
+    plan({
+      issues: [
+        {
+          number: 24,
+          title: "Spec: board",
+          state: "OPEN",
+          labels: [],
+          parent: null,
+          subIssues: [27, 28],
+          openSubIssues: [],
+          openBlockers: [],
+          pullRequests: [],
+          boardItem: { status: "In progress" },
+        },
+      ],
+      branches: [],
+    }),
+    [],
+  );
+  assert.match(cardHtml(html, 24), /all tickets done: close it/);
+  assert.deepEqual(copiedCommands(cardHtml(html, 24)), []);
+});
