@@ -1,10 +1,14 @@
 // `/next-issue` entry point: fetch → plan → sync, then print the recommendation,
 // the board as text, and the changes the sync made to the board.
-// Run from inside the repository: node .claude/skills/next-issue/scripts/board.ts
+// With --panel, print the same as the desktop app's panel HTML instead of text.
+// Run from inside the repository: node .claude/skills/next-issue/scripts/board.ts [--panel]
 
 import { fetchSnapshot, type Board, type Fetched } from "./fetch.ts";
-import { COLUMNS, plan, type Card, type Flag, type SyncAction } from "./planner.ts";
+import { COLUMNS, plan, type Card, type SyncAction } from "./planner.ts";
+import { flagText, renderPanel } from "./panel.ts";
 import { syncBoard, type SyncResult } from "./sync.ts";
+
+const asPanel = process.argv.slice(2).includes("--panel");
 
 let fetched: Fetched;
 try {
@@ -13,7 +17,8 @@ try {
   console.error((error as Error).message);
   process.exit(1);
 }
-const { cards, recommendation, reason, sync } = plan(fetched.snapshot);
+const planned = plan(fetched.snapshot);
+const { cards, recommendation, reason, sync } = planned;
 const synced = syncBoard(fetched.board, sync);
 const width = Math.max(0, ...cards.map((card) => `#${card.number}`.length));
 const indent = " ".repeat(2 + width + 2);
@@ -29,7 +34,8 @@ const sections = COLUMNS.map((column) => {
   return [`${column} (${inColumn.length})`, ...rows].join("\n");
 });
 
-console.log([next.join("\n"), ...sections, syncSection(fetched.board, synced).join("\n")].join("\n\n"));
+const syncLines = syncSection(fetched.board, synced);
+console.log(asPanel ? renderPanel(planned, syncLines) : [next.join("\n"), ...sections, syncLines.join("\n")].join("\n\n"));
 if (synced.error !== null) {
   console.error(synced.error.message);
   process.exitCode = 1; // Not process.exit(): it can cut off the board when stdout is a pipe.
@@ -53,15 +59,6 @@ function cardRows(card: Card): string[] {
   const flags = card.flags.map((flag) => `  [${flagText(flag)}]`).join("");
   const title = `  ${number}  ${card.isSpec ? "[spec] " : ""}${card.title}${flags}`;
   return card.command === null ? [title] : [title, `${indent}${claudeLine(card.command)}`];
-}
-
-function flagText(flag: Flag): string {
-  switch (flag.kind) {
-    case "blocked":
-      return `blocked by ${flag.blockers.map((n) => `#${n}`).join(", ")}`;
-    case "waiting-on-you":
-      return "waiting on you";
-  }
 }
 
 /** A `claude "<command>"` line, safe to paste into a POSIX shell. */
