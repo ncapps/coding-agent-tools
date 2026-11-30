@@ -48,11 +48,11 @@ A tracker issue for one independently shippable piece of work, with acceptance c
 _Avoid_: task, story
 
 **Board**:
-The GitHub project that shows every open issue in one column. It is a copy: labels, sub-issues, blockers and pull requests are the truth, and the board is synced to match them.
+The GitHub project that shows every open issue in one column. It is a copy: labels, sub-issues, blockers, branches and pull requests are the truth, and the board is synced to match them.
 _Avoid_: project (alone), kanban
 
 **Column**:
-Where an issue sits on the board: Backlog, Ready, In progress, In review or Done. Grilling, writing a spec and splitting it into tickets all happen to issues in Backlog; tickets start in Ready.
+Where an issue sits on the board: Backlog, Blocked, Ready, In progress, In review or Done. Backlog holds issues waiting to be grilled and specs waiting to be split into tickets. A ticket is Blocked while it waits on another issue or on the maintainer, and Ready once it can be started.
 _Avoid_: status, state, lane
 
 **Slice**:
