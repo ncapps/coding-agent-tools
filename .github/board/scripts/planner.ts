@@ -13,19 +13,21 @@ export interface Snapshot {
 export interface SnapshotIssue {
   number: number;
   title: string;
-  state: "OPEN" | "CLOSED";
+  state: IssueState;
   labels: string[];
   /** The issue's type, which records its role: Feature or Bug for a spec, Task for a ticket (once it has a ready label), null when not planned yet. */
   issueType: IssueType;
   /** Sub-issue numbers, in order. */
   subIssues: number[];
   /** Issues that block this one, open or closed. */
-  blockers: { number: number; state: "OPEN" | "CLOSED" }[];
+  blockers: { number: number; state: IssueState }[];
   /** Pull requests that close this issue. */
   pullRequests: { number: number; state: PullRequestState }[];
   /** The issue's item on the board, or null when the issue isn't on it. */
   boardItem: { status: string | null } | null;
 }
+
+export type IssueState = "OPEN" | "CLOSED";
 
 export type IssueType = "Task" | "Feature" | "Bug" | null;
 

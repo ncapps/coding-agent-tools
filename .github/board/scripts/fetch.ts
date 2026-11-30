@@ -3,7 +3,7 @@
 // and holds no column logic: that is the planner's.
 
 import { execFileSync } from "node:child_process";
-import type { IssueType, PullRequestState, Snapshot, SnapshotIssue } from "./planner.ts";
+import type { IssueState, IssueType, PullRequestState, Snapshot, SnapshotIssue } from "./planner.ts";
 
 const BOARD_QUERY = `
 query($owner: String!, $name: String!) {
@@ -119,11 +119,11 @@ interface ItemsPage {
 interface IssueNode {
   number: number;
   title: string;
-  state: "OPEN" | "CLOSED";
+  state: IssueState;
   labels: { nodes: { name: string }[] };
   issueType: { name: string } | null;
   subIssues: { nodes: { number: number }[] };
-  blockedBy: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
+  blockedBy: { nodes: { number: number; state: IssueState }[] };
   closedByPullRequestsReferences: { nodes: { number: number; state: PullRequestState }[] };
 }
 
@@ -152,6 +152,7 @@ export function fetchSnapshot(cwd: string = process.cwd()): Fetched {
 function currentRepo(cwd: string): Repo {
   const [owner, name] = process.env.GITHUB_REPOSITORY?.split("/") ?? [];
   if (owner && name) return { owner, name };
+  // Hand runs only: `gh` reads the checkout's git remotes to find the repo.
   const view = JSON.parse(run("gh", ["repo", "view", "--json", "owner,name"], cwd)) as { owner: { login: string }; name: string };
   return { owner: view.owner.login, name: view.name };
 }
