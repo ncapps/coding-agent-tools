@@ -14,4 +14,4 @@ When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the 
 
 Edit the "Label in our tracker" column to match whatever vocabulary you actually use.
 
-These labels are also the operator's contract (`docs/brief.md` §5–6). The operator picks up only Task-type issues labelled `ready-for-agent` ([ADR 0003](../adr/0003-factory-picks-up-task-issues.md)), and applies `needs-info` and `ready-for-human`. A spec also carries `ready-for-agent`, but it is typed Feature or Bug, so the operator ignores it. See "Issue types" in [issue-tracker.md](issue-tracker.md). Renaming a label needs an ADR.
+These labels are also the factory's contract (`docs/brief.md` §5–6). The factory picks up only Task-type issues labelled `ready-for-agent` ([ADR 0003](../adr/0003-factory-picks-up-task-issues.md)), and applies `needs-info` and `ready-for-human`. A spec also carries `ready-for-agent`, but it is typed Feature or Bug, so the factory ignores it. See "Issue types" in [issue-tracker.md](issue-tracker.md). Renaming a label needs an ADR.

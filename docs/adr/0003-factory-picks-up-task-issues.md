@@ -39,7 +39,7 @@ Specs keep the `ready-for-agent` label. `to-spec` needs no override.
 ## Consequences
 
 - A spec can never be implemented whole by mistake, whatever its labels.
-- The issue type is the one source of truth for role. `/next-issue` reads it instead of sub-issues and titles.
-- A ticket created without `--type Task` is silently skipped by the factory. The `/next-issue` board shows it in Backlog rather than Ready, which is where the maintainer notices.
-- Every consumer project needs the Task type. **(verify)** Whether an organisation can rename or remove the default Task type. If it can, the factory must report a clear error for a project without one. Check current GitHub docs before the factory's pickup is built.
+- The issue type is the one source of truth for role. `/next-issue` will read it instead of sub-issues and titles (#41).
+- A ticket created without `--type Task` is silently skipped by the factory. Once `/next-issue` reads types, its board shows such a ticket in Backlog rather than Ready, which is where the maintainer notices.
+- Every consumer project needs the Task type. **(verify)** It is unclear whether an organisation can rename or remove the default Task type. If it can, the factory must report a clear error for a project without one. Check current GitHub docs before the factory's pickup is built.
 - Settles #26.
