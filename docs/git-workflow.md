@@ -121,7 +121,7 @@ The repo only allows squash merges. The commit title is the PR title. The body i
 | `markdownlint` | markdownlint-cli2 with `.markdownlint.yaml` | `markdownlint-cli2 "**/*.md"` |
 | `links` | lychee, offline (relative links and anchors) | `lychee --offline --include-fragments --hidden './**/*.md'` |
 | `gitleaks` | gitleaks over the PR's commits | `gitleaks git --redact .` |
-| `next-issue` | Typecheck and `node:test` for the `/next-issue` board planner | `npm run typecheck && npm test` in `.claude/skills/next-issue` |
+| `board` | Typecheck and `node:test` for the board sync's planner | `npm run typecheck && npm test` in `.github/board` |
 
 Actions are pinned to full commit SHAs. Tool versions in `pr.yml` match `.mise.toml`; change both together. A required check matches by job name, so renaming a job means updating the ruleset in the same change.
 

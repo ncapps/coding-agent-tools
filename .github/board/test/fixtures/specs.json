@@ -1,17 +1,22 @@
 {
-  "branches": ["main", "origin/main"],
+  "branches": [
+    "main"
+  ],
   "issues": [
     {
       "number": 20,
       "title": "Spec: board and next-issue skill",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["ready-for-agent"],
+      "labels": [
+        "ready-for-agent"
+      ],
       "issueType": "Feature",
-      "parent": null,
-      "subIssues": [21, 22],
-      "openSubIssues": [21, 22],
-      "openBlockers": [],
+      "subIssues": [
+        21,
+        22
+      ],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -19,12 +24,12 @@
       "title": "First ticket of #20",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["ready-for-agent"],
+      "labels": [
+        "ready-for-agent"
+      ],
       "issueType": "Task",
-      "parent": 20,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -32,12 +37,12 @@
       "title": "Second ticket of #20",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["ready-for-human"],
+      "labels": [
+        "ready-for-human"
+      ],
       "issueType": "Task",
-      "parent": 20,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [21],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -45,12 +50,12 @@
       "title": "Spec: waiting for tickets",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["ready-for-agent"],
+      "labels": [
+        "ready-for-agent"
+      ],
       "issueType": "Feature",
-      "parent": null,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -58,12 +63,14 @@
       "title": "A fix spec with tickets",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["ready-for-agent"],
+      "labels": [
+        "ready-for-agent"
+      ],
       "issueType": "Bug",
-      "parent": null,
-      "subIssues": [25],
-      "openSubIssues": [25],
-      "openBlockers": [],
+      "subIssues": [
+        25
+      ],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -71,12 +78,12 @@
       "title": "Only ticket of #24",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["ready-for-agent"],
+      "labels": [
+        "ready-for-agent"
+      ],
       "issueType": "Task",
-      "parent": 24,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -84,12 +91,12 @@
       "title": "An idea to grill",
       "boardItem": null,
       "state": "OPEN",
-      "labels": ["needs-triage"],
+      "labels": [
+        "needs-triage"
+      ],
       "issueType": null,
-      "parent": null,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     }
   ]

@@ -1,6 +1,6 @@
-// Snapshot fetcher: gathers the board planner's input from live GitHub (`gh`)
-// and git data, and finds the board the syncer writes to. It only reads, and it
-// holds no column logic: that is the planner's.
+// Snapshot fetcher: gathers the board planner's input from live GitHub data with
+// `gh`, and finds the board the syncer writes to. It only reads, runs no `git`,
+// and holds no column logic: that is the planner's.
 
 import { execFileSync } from "node:child_process";
 import type { IssueType, PullRequestState, Snapshot, SnapshotIssue } from "./planner.ts";
@@ -48,8 +48,7 @@ query($owner: String!, $name: String!, $endCursor: String) {
         state
         labels(first: 100) { nodes { name } }
         issueType { name }
-        parent { number }
-        subIssues(first: 100) { nodes { number state } }
+        subIssues(first: 100) { nodes { number } }
         blockedBy(first: 100) { nodes { number state } }
         closedByPullRequestsReferences(first: 100, includeClosedPrs: true) { nodes { number state } }
       }
@@ -123,8 +122,7 @@ interface IssueNode {
   state: "OPEN" | "CLOSED";
   labels: { nodes: { name: string }[] };
   issueType: { name: string } | null;
-  parent: { number: number } | null;
-  subIssues: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
+  subIssues: { nodes: { number: number }[] };
   blockedBy: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
   closedByPullRequestsReferences: { nodes: { number: number; state: PullRequestState }[] };
 }
@@ -140,15 +138,22 @@ interface BoardItem {
 }
 
 /**
- * Fetches the snapshot and the board for the repository checked out in `cwd`.
+ * Fetches the snapshot and the board for the repo named by `GITHUB_REPOSITORY`
+ * (`owner/name`, set in GitHub Actions), or else the repo checked out in `cwd`.
  * Throws, before reading anything else, when no project or several are linked to the repo.
  */
 export function fetchSnapshot(cwd: string = process.cwd()): Fetched {
-  const view = JSON.parse(run("gh", ["repo", "view", "--json", "owner,name"], cwd)) as { owner: { login: string }; name: string };
-  const repo: Repo = { owner: view.owner.login, name: view.name };
+  const repo = currentRepo(cwd);
   const { board, items } = fetchBoard(repo, cwd);
   const issues = fetchOpenIssues(repo, cwd).map((node) => toSnapshotIssue(node, items.get(node.number)));
-  return { snapshot: { issues, branches: fetchBranches(cwd) }, board };
+  return { snapshot: { issues, branches: fetchBranches(repo, cwd) }, board };
+}
+
+function currentRepo(cwd: string): Repo {
+  const [owner, name] = process.env.GITHUB_REPOSITORY?.split("/") ?? [];
+  if (owner && name) return { owner, name };
+  const view = JSON.parse(run("gh", ["repo", "view", "--json", "owner,name"], cwd)) as { owner: { login: string }; name: string };
+  return { owner: view.owner.login, name: view.name };
 }
 
 function fetchBoard(repo: Repo, cwd: string): { board: Board; items: Map<number, BoardItem> } {
@@ -156,11 +161,11 @@ function fetchBoard(repo: Repo, cwd: string): { board: Board; items: Map<number,
   const { url: repositoryUrl, projectsV2 } = page.data.repository;
   const slug = `${repo.owner}/${repo.name}`;
   if (projectsV2.totalCount === 0) {
-    throw new Error(`No GitHub project is linked to ${slug}, so there is no board to sync. Link the board to the repo, then run /next-issue again.`);
+    throw new Error(`No GitHub project is linked to ${slug}, so there is no board to sync. Link the board to the repo, then run the board sync again.`);
   }
   if (projectsV2.totalCount > 1) {
     const projects = projectsV2.nodes.map((p) => `#${p.number} ${p.title}`).join(", ");
-    throw new Error(`${projectsV2.totalCount} GitHub projects are linked to ${slug} (${projects}), so the board is ambiguous. Unlink all but the board, then run /next-issue again.`);
+    throw new Error(`${projectsV2.totalCount} GitHub projects are linked to ${slug} (${projects}), so the board is ambiguous. Unlink all but the board, then run the board sync again.`);
   }
   const project = projectsV2.nodes[0]!;
   if (project.field === null || !("options" in project.field)) {
@@ -204,10 +209,8 @@ function toSnapshotIssue(node: IssueNode, boardItem: BoardItem | undefined): Sna
     state: node.state,
     labels: node.labels.nodes.map((label) => label.name),
     issueType: toIssueType(node.issueType),
-    parent: node.parent?.number ?? null,
     subIssues: node.subIssues.nodes.map((sub) => sub.number),
-    openSubIssues: node.subIssues.nodes.filter((sub) => sub.state === "OPEN").map((sub) => sub.number),
-    openBlockers: node.blockedBy.nodes.filter((b) => b.state === "OPEN").map((b) => b.number),
+    blockers: node.blockedBy.nodes.map((blocker) => ({ number: blocker.number, state: blocker.state })),
     pullRequests: node.closedByPullRequestsReferences.nodes.map((pr) => ({ number: pr.number, state: pr.state })),
     boardItem: boardItem === undefined ? null : { status: boardItem.status },
   };
@@ -219,13 +222,10 @@ function toIssueType(type: { name: string } | null): IssueType {
   return name === "Task" || name === "Feature" || name === "Bug" ? name : null;
 }
 
-/** Local branches, plus `origin`'s branches read live (not from possibly stale remote-tracking refs). */
-function fetchBranches(cwd: string): string[] {
-  const local = lines(run("git", ["for-each-ref", "--format=%(refname:short)", "refs/heads"], cwd));
-  const remote = lines(run("git", ["ls-remote", "--heads", "origin"], cwd)).map(
-    (line) => `origin/${line.split("\t")[1]?.replace(/^refs\/heads\//, "")}`,
-  );
-  return [...local, ...remote];
+/** The repo's branch names on GitHub, read through the API. */
+function fetchBranches(repo: Repo, cwd: string): string[] {
+  const output = run("gh", ["api", "--paginate", `repos/${repo.owner}/${repo.name}/branches?per_page=100`, "--jq", ".[].name"], cwd);
+  return output.split("\n").filter((line) => line.length > 0);
 }
 
 /** Runs a GraphQL query with `gh api`. Paginated queries return every page, as a JSON array. */
@@ -237,8 +237,4 @@ function graphql(query: string, variables: Record<string, string>, cwd: string, 
 
 function run(command: string, args: string[], cwd: string): string {
   return execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-}
-
-function lines(output: string): string[] {
-  return output.split("\n").filter((line) => line.length > 0);
 }

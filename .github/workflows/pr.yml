@@ -81,17 +81,17 @@ jobs:
           GITLEAKS_VERSION: 8.30.1
           GITLEAKS_ENABLE_COMMENTS: "false"
 
-  # The /next-issue skill's board planner. No GitHub or Claude access: the
-  # tests feed JSON fixtures to a pure module.
-  next-issue:
-    name: next-issue
+  # The board sync's planner. No GitHub or Claude access: the tests feed
+  # JSON fixtures to a pure module.
+  board:
+    name: board
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     defaults:
       run:
-        working-directory: .claude/skills/next-issue
+        working-directory: .github/board
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

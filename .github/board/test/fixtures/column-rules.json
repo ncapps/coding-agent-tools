@@ -1,0 +1,268 @@
+{
+  "branches": [
+    "main",
+    "feat/4-issue-branch",
+    "docs/5-another-type",
+    "fix/6-closed-issue",
+    "feat/7-in-review",
+    "chore/80-unrelated",
+    "feat/x8-not-a-number",
+    "8-no-type",
+    "feat/11-waiting-on-you",
+    "feat/15-untyped",
+    "origin/feat/16-remote-tracking-name"
+  ],
+  "issues": [
+    {
+      "number": 1,
+      "title": "A closed idea",
+      "boardItem": null,
+      "state": "CLOSED",
+      "labels": [],
+      "issueType": null,
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 2,
+      "title": "A ticket with an open pull request",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": [
+        {
+          "number": 102,
+          "state": "OPEN"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "A ticket whose only pull request was closed unmerged",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": [
+        {
+          "number": 103,
+          "state": "CLOSED"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "A ticket with its issue branch",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 5,
+      "title": "A ticket with an issue branch of another type",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-human"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 6,
+      "title": "A closed issue with a branch",
+      "boardItem": null,
+      "state": "CLOSED",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": [
+        {
+          "number": 106,
+          "state": "MERGED"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "A ticket with an open pull request and a branch",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": [
+        {
+          "number": 107,
+          "state": "OPEN"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "A ticket whose number only prefixes a branch",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 9,
+      "title": "A ticket with an open blocker",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [
+        {
+          "number": 1,
+          "state": "CLOSED"
+        },
+        {
+          "number": 2,
+          "state": "OPEN"
+        }
+      ],
+      "pullRequests": []
+    },
+    {
+      "number": 10,
+      "title": "A ticket whose blockers are all closed",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [
+        {
+          "number": 1,
+          "state": "CLOSED"
+        },
+        {
+          "number": 6,
+          "state": "CLOSED"
+        }
+      ],
+      "pullRequests": []
+    },
+    {
+      "number": 11,
+      "title": "A ticket waiting on the maintainer, with a branch",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent",
+        "needs-info"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 12,
+      "title": "A ticket waiting on the maintainer, with an open pull request",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent",
+        "needs-info"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": [
+        {
+          "number": 112,
+          "state": "OPEN"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "title": "An untyped issue with a ready label and sub-issues",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": null,
+      "subIssues": [
+        2
+      ],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 14,
+      "title": "A Task without a ready label",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "needs-triage"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 15,
+      "title": "An untyped issue with an issue branch",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [],
+      "issueType": null,
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    },
+    {
+      "number": 16,
+      "title": "A ticket whose number is only in a remote-tracking name",
+      "boardItem": null,
+      "state": "OPEN",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "issueType": "Task",
+      "subIssues": [],
+      "blockers": [],
+      "pullRequests": []
+    }
+  ]
+}
