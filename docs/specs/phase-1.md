@@ -25,7 +25,7 @@ Planning stages (these stay local and interactive), frontier-aware pickup and `W
 
 ## Flow
 
-1. **Detect.** Every resync interval (default 2 minutes), the operator lists open issues labelled `ready-for-agent` in each `Project`'s repo. An issue qualifies only if a **repo collaborator** applied the label.
+1. **Detect.** Every resync interval (default 2 minutes), the operator lists open issues typed Task and labelled `ready-for-agent` in each `Project`'s repo. An issue qualifies only if a **repo collaborator** applied the label. Specs (typed Feature or Bug) are ignored ([ADR 0003](../adr/0003-factory-picks-up-task-issues.md)).
 2. **Claim.** The operator creates `StageRun` `<repo>-<issue>-implement-<attempt>` (deterministic name) and comments on the issue that work has started.
 3. **Run.** If a session slot is free and `FactoryConfig` allows it, the operator creates:
    - a workspace volume;

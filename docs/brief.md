@@ -131,14 +131,14 @@ Skills come from [`mattpocock/skills`](https://github.com/mattpocock/skills), ve
 |---|---|---|---|
 | intake | `triage` | **Local**, interactive | The maintainer, in Claude Code |
 | align | `grill-with-docs` | **Local**, interactive | Updates `GLOSSARY.md` and ADRs in the repo |
-| spec | `to-spec` | **Local**, interactive | Publishes a spec issue |
-| breakdown | `to-tickets` | **Local**, interactive | Publishes sub-issues with blocking edges, labelled `ready-for-agent` |
+| spec | `to-spec` | **Local**, interactive | Publishes a spec issue, typed Feature or Bug |
+| breakdown | `to-tickets` | **Local**, interactive | Publishes sub-issues with blocking edges, typed Task and labelled `ready-for-agent` |
 | implement | `implement` → `tdd` | **Factory** | Frontier tickets only |
 | review | `code-review` | **Factory** (Phase 3) | A separate, fresh session without the implementer's context |
 | merge | `pr` + branch protection | Human, or factory at L4 | Never automatic for protected paths |
 | learn | `retro` | **Local** at first | Run after reviewing a batch of factory PRs |
 
-**The hand-off.** Because the maintainer runs `to-tickets` under their own GitHub identity, the `ready-for-agent` label is applied by a trusted collaborator, which is exactly what the factory requires before pickup.
+**The hand-off.** Because the maintainer runs `to-tickets` under their own GitHub identity, the `ready-for-agent` label is applied by a trusted collaborator, which is exactly what the factory requires before pickup. The factory picks up only Task-type issues labelled `ready-for-agent` ([ADR 0003](adr/0003-factory-picks-up-task-issues.md)). A spec also carries the label, but it is typed Feature or Bug, so the factory ignores it.
 
 **When a ticket is unclear.** The agent doesn't guess. It writes its questions to `.factory/questions.md` and stops. The operator posts them on the issue, swaps the label to `needs-info`, and the maintainer answers locally and relabels.
 
@@ -147,7 +147,7 @@ Skills come from [`mattpocock/skills`](https://github.com/mattpocock/skills), ve
 Autonomy governs the factory's side only: pickup, review and merge.
 
 - **L1 Assist:** the factory acts on one ticket at a time, only when the maintainer labels it. PRs stay draft.
-- **L2 Supervised:** the factory picks up every `ready-for-agent` ticket and the maintainer reviews every PR. *(Phase 1 runs here.)*
+- **L2 Supervised:** the factory picks up every Task-type issue labelled `ready-for-agent` and the maintainer reviews every PR. *(Phase 1 runs here.)*
 - **L3 Delegated:** an agent review pre-filters each PR; the maintainer only approves the merge.
 - **L4 Autonomous:** auto-merge when checks pass, the diff touches no protected path, and the change is low blast radius.
 - **L5 Dark:** everything auto. Demo only, on a toy repo.
@@ -247,7 +247,7 @@ A missing PR body gets a generated fallback rather than failing the run. **(veri
 **Day-to-day flow:**
 
 1. The maintainer opens Claude Code in the consumer repo and runs `/grill-with-docs` → `/to-spec` → `/to-tickets`.
-2. `to-tickets` publishes sub-issues with blocking edges and the `ready-for-agent` label.
+2. `to-tickets` publishes sub-issues typed Task, with blocking edges and the `ready-for-agent` label.
 3. The factory picks up each ticket once its blockers are merged (Phase 1: any labelled ticket; Phase 2: frontier-aware).
 4. The maintainer reviews PRs, answers any `needs-info` questions, and runs `/retro` on the batch.
 
@@ -286,6 +286,7 @@ The controller never executes repo code itself.
 - `.factory.yaml`: agent image, autonomy level, model per stage.
 - `.mise.toml` pinning tool versions.
 - Branch protection on `main`.
+- A Task issue type, used for every ticket. The factory picks up only Task-type issues labelled `ready-for-agent` ([ADR 0003](adr/0003-factory-picks-up-task-issues.md)).
 
 **Plugins are extracted, not designed up front.** Skills and hooks start inside the first consumer repo and the agent image. When the second consumer repo arrives (Phase 4), they move into `plugins/` in the factory repo with a Claude Code marketplace manifest.
 
