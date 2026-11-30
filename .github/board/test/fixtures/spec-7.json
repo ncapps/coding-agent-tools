@@ -1,19 +1,17 @@
 {
   "branches": [
-    "main",
-    "origin/main"
+    "main"
   ],
   "issues": [
     {
       "number": 7,
-      "title": "Spec: architect slice 1 — read-only decision graph and diagrams",
+      "title": "Spec: architect slice 1 \u2014 read-only decision graph and diagrams",
       "boardItem": null,
       "state": "OPEN",
       "labels": [
         "ready-for-agent"
       ],
       "issueType": "Feature",
-      "parent": null,
       "subIssues": [
         11,
         12,
@@ -28,36 +26,20 @@
         21,
         22
       ],
-      "openSubIssues": [
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        19,
-        20,
-        21,
-        22
-      ],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     },
     {
       "number": 9,
-      "title": "How do we measure whether the architect improves human–LLM communication?",
+      "title": "How do we measure whether the architect improves human\u2013LLM communication?",
       "boardItem": null,
       "state": "OPEN",
       "labels": [
         "needs-triage"
       ],
       "issueType": null,
-      "parent": null,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -69,10 +51,8 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [],
+      "blockers": [],
       "pullRequests": []
     },
     {
@@ -84,11 +64,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        11
+      "blockers": [
+        {
+          "number": 11,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -101,11 +82,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        12
+      "blockers": [
+        {
+          "number": 12,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -118,11 +100,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        12
+      "blockers": [
+        {
+          "number": 12,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -135,11 +118,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        12
+      "blockers": [
+        {
+          "number": 12,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -152,11 +136,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        14
+      "blockers": [
+        {
+          "number": 14,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -169,11 +154,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        16
+      "blockers": [
+        {
+          "number": 16,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -186,11 +172,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        12
+      "blockers": [
+        {
+          "number": 12,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -203,11 +190,12 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        11
+      "blockers": [
+        {
+          "number": 11,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -220,12 +208,16 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        19,
-        12
+      "blockers": [
+        {
+          "number": 19,
+          "state": "OPEN"
+        },
+        {
+          "number": 12,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -238,12 +230,16 @@
         "ready-for-agent"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        20,
-        17
+      "blockers": [
+        {
+          "number": 20,
+          "state": "OPEN"
+        },
+        {
+          "number": 17,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     },
@@ -256,14 +252,24 @@
         "ready-for-human"
       ],
       "issueType": "Task",
-      "parent": 7,
       "subIssues": [],
-      "openSubIssues": [],
-      "openBlockers": [
-        21,
-        18,
-        15,
-        13
+      "blockers": [
+        {
+          "number": 21,
+          "state": "OPEN"
+        },
+        {
+          "number": 18,
+          "state": "OPEN"
+        },
+        {
+          "number": 15,
+          "state": "OPEN"
+        },
+        {
+          "number": 13,
+          "state": "OPEN"
+        }
       ],
       "pullRequests": []
     }
