@@ -50,11 +50,11 @@ test("a branch matches only the issue number it names", () => {
   assert.equal(columnOf(fixture("column-rules"), 8), "Ready");
 });
 
-test("an open issue with sub-issues is a spec, even without a Spec: title", () => {
+test("an open Bug issue with sub-issues is a spec", () => {
   assert.equal(cardOf(fixture("specs"), 24).isSpec, true);
 });
 
-test("an open issue titled Spec: is a spec, even labelled ready-for-agent and without sub-issues", () => {
+test("an open Feature issue is a spec, even labelled ready-for-agent and without sub-issues", () => {
   assert.equal(cardOf(fixture("specs"), 23).isSpec, true);
 });
 
@@ -117,6 +117,7 @@ function issue(number: number, fields: Partial<SnapshotIssue> = {}): SnapshotIss
     title: `Issue ${number}`,
     state: "OPEN",
     labels: [],
+    issueType: null,
     parent: null,
     subIssues: [],
     openSubIssues: [],
@@ -132,7 +133,7 @@ function snapshotOf(...issues: SnapshotIssue[]): Snapshot {
 }
 
 test("a ticket with an open blocker is Ready, flagged blocked with its blockers, has no click and is never recommended", () => {
-  const snapshot = snapshotOf(issue(40, { labels: ["ready-for-agent"], openBlockers: [38, 39] }), issue(49, { title: "Idea" }));
+  const snapshot = snapshotOf(issue(40, { issueType: "Task", labels: ["ready-for-agent"], openBlockers: [38, 39] }), issue(49, { title: "Idea" }));
   const card = cardOf(snapshot, 40);
   assert.equal(card.column, "Ready");
   assert.deepEqual(card.flags, [{ kind: "blocked", blockers: [38, 39] }]);
@@ -151,7 +152,7 @@ test("a needs-info issue is in Backlog, flagged waiting on you, has no click and
 
 test("a spec with tickets is In progress, has no click and is never recommended", () => {
   const snapshot = snapshotOf(
-    issue(42, { title: "Spec: with tickets", subIssues: [43] }),
+    issue(42, { issueType: "Feature", title: "Spec: with tickets", subIssues: [43] }),
     issue(43, { state: "CLOSED", parent: 42 }),
     issue(49, { title: "Idea" }),
   );
@@ -164,7 +165,7 @@ test("a spec with tickets is In progress, has no click and is never recommended"
 test("a spec whose tickets are all closed stays In progress, flagged ready to close, with no click", () => {
   // Like spec #24: every sub-issue closed, the spec still open. Closing it is the maintainer's call.
   const snapshot = snapshotOf(
-    issue(24, { title: "Spec: board", subIssues: [27, 28, 29], openSubIssues: [], boardItem: { status: "In progress" } }),
+    issue(24, { issueType: "Feature", title: "Spec: board", subIssues: [27, 28, 29], openSubIssues: [], boardItem: { status: "In progress" } }),
     issue(49, { title: "Idea", boardItem: { status: "Backlog" } }),
   );
   const card = cardOf(snapshot, 24);
@@ -176,13 +177,13 @@ test("a spec whose tickets are all closed stays In progress, flagged ready to cl
 });
 
 test("a spec with an open ticket is not flagged ready to close", () => {
-  const snapshot = snapshotOf(issue(30, { title: "Spec: half done", subIssues: [31, 32], openSubIssues: [32] }));
+  const snapshot = snapshotOf(issue(30, { issueType: "Feature", title: "Spec: half done", subIssues: [31, 32], openSubIssues: [32] }));
   assert.deepEqual(cardOf(snapshot, 30).flags, []);
 });
 
 test("an In review spec whose tickets are all closed is not flagged: merging its pull request closes it", () => {
   const snapshot = snapshotOf(
-    issue(33, { title: "Spec: last step", subIssues: [34], pullRequests: [{ number: 500, state: "OPEN" }] }),
+    issue(33, { issueType: "Feature", title: "Spec: last step", subIssues: [34], pullRequests: [{ number: 500, state: "OPEN" }] }),
   );
   const card = cardOf(snapshot, 33);
   assert.equal(card.column, "In review");
@@ -191,21 +192,21 @@ test("an In review spec whose tickets are all closed is not flagged: merging its
 });
 
 test("an issue without sub-issues is never flagged ready to close", () => {
-  assert.deepEqual(cardOf(snapshotOf(issue(35, { title: "Spec: no tickets yet" })), 35).flags, []);
+  assert.deepEqual(cardOf(snapshotOf(issue(35, { issueType: "Feature", title: "Spec: no tickets yet" })), 35).flags, []);
 });
 
 test("a spec without tickets has the to-tickets command", () => {
-  const snapshot = snapshotOf(issue(44, { title: "Spec: no tickets yet", labels: ["ready-for-agent"] }));
+  const snapshot = snapshotOf(issue(44, { issueType: "Feature", title: "Spec: no tickets yet", labels: ["ready-for-agent"] }));
   assert.equal(cardOf(snapshot, 44).command, "/mattpocock-skills:to-tickets #44");
 });
 
 test("a ready-for-agent ticket starts implement", () => {
-  const snapshot = snapshotOf(issue(45, { labels: ["ready-for-agent"] }));
+  const snapshot = snapshotOf(issue(45, { issueType: "Task", labels: ["ready-for-agent"] }));
   assert.equal(cardOf(snapshot, 45).command, "/mattpocock-skills:implement #45");
 });
 
 test("a ready-for-human ticket starts a session that loads it and leaves the maintainer in charge", () => {
-  const snapshot = snapshotOf(issue(46, { labels: ["ready-for-human"] }));
+  const snapshot = snapshotOf(issue(46, { issueType: "Task", labels: ["ready-for-human"] }));
   assert.equal(
     cardOf(snapshot, 46).command,
     "Read ticket #46 (gh issue view 46 --comments) and summarise it. It is ready-for-human: wait for my instructions and do not start the work yourself.",
@@ -215,6 +216,7 @@ test("a ready-for-human ticket starts a session that loads it and leaves the mai
 test("an In review card's command reviews its open pull request", () => {
   const snapshot = snapshotOf(
     issue(47, {
+      issueType: "Task",
       labels: ["ready-for-agent"],
       pullRequests: [
         { number: 101, state: "CLOSED" },
@@ -255,23 +257,23 @@ function recommendationOrder(snapshot: Snapshot): number[] {
 test("recommendations: In review (oldest pull request first), then Ready, then Backlog specs, then ideas (oldest first)", () => {
   const snapshot = snapshotOf(
     issue(50, { title: "Idea" }),
-    issue(51, { title: "Spec: no tickets" }),
-    issue(52, { labels: ["ready-for-agent"] }),
-    issue(53, { labels: ["ready-for-agent"], pullRequests: [{ number: 205, state: "OPEN" }] }),
-    issue(54, { labels: ["ready-for-agent"], pullRequests: [{ number: 204, state: "OPEN" }] }),
+    issue(51, { issueType: "Feature", title: "Spec: no tickets" }),
+    issue(52, { issueType: "Task", labels: ["ready-for-agent"] }),
+    issue(53, { issueType: "Task", labels: ["ready-for-agent"], pullRequests: [{ number: 205, state: "OPEN" }] }),
+    issue(54, { issueType: "Task", labels: ["ready-for-agent"], pullRequests: [{ number: 204, state: "OPEN" }] }),
     issue(55, { title: "Idea" }),
-    issue(56, { title: "Spec: no tickets" }),
+    issue(56, { issueType: "Feature", title: "Spec: no tickets" }),
   );
   assert.deepEqual(recommendationOrder(snapshot), [54, 53, 52, 51, 56, 50, 55]);
 });
 
 test("Ready recommendations: the oldest spec's tickets in sub-issue order, then the next spec's, then tickets without a spec by number", () => {
-  const ticket = (number: number, parent: number | null) => issue(number, { labels: ["ready-for-agent"], parent });
+  const ticket = (number: number, parent: number | null) => issue(number, { issueType: "Task", labels: ["ready-for-agent"], parent });
   const snapshot = snapshotOf(
     ticket(57, 1), // Its spec is closed, so not on the board: it counts as a ticket without a spec.
     ticket(58, null),
-    issue(60, { title: "Spec: older", subIssues: [64, 62, 63], openSubIssues: [64, 62, 63] }),
-    issue(61, { title: "Spec: newer", subIssues: [66, 65], openSubIssues: [66, 65] }),
+    issue(60, { issueType: "Feature", title: "Spec: older", subIssues: [64, 62, 63], openSubIssues: [64, 62, 63] }),
+    issue(61, { issueType: "Feature", title: "Spec: newer", subIssues: [66, 65], openSubIssues: [66, 65] }),
     ticket(62, 60),
     ticket(63, 60),
     ticket(64, 60),
@@ -285,11 +287,11 @@ test("Ready recommendations: the oldest spec's tickets in sub-issue order, then 
 test("with no clickable card there is no recommendation, and the reason says why", () => {
   const nothingToStart = plan({
     issues: [
-      issue(70, { labels: ["ready-for-agent"], openBlockers: [71] }),
+      issue(70, { issueType: "Task", labels: ["ready-for-agent"], openBlockers: [71] }),
       issue(71, { labels: ["needs-info"] }),
-      issue(72, { labels: ["ready-for-agent"] }),
-      issue(73, { title: "Spec: with tickets", subIssues: [72], openSubIssues: [72] }),
-      issue(74, { title: "Spec: all tickets closed", subIssues: [75] }),
+      issue(72, { issueType: "Task", labels: ["ready-for-agent"] }),
+      issue(73, { issueType: "Feature", title: "Spec: with tickets", subIssues: [72], openSubIssues: [72] }),
+      issue(74, { issueType: "Feature", title: "Spec: all tickets closed", subIssues: [75] }),
     ],
     branches: ["feat/72-started"],
   });
@@ -305,11 +307,11 @@ test("with no clickable card there is no recommendation, and the reason says why
 test("each recommendation comes with a one-line reason", () => {
   const snapshot = snapshotOf(
     issue(80, { title: "Idea" }),
-    issue(81, { title: "Spec: no tickets" }),
-    issue(82, { title: "Spec: with tickets", subIssues: [83], openSubIssues: [83] }),
-    issue(83, { labels: ["ready-for-agent"], parent: 82 }),
-    issue(84, { labels: ["ready-for-human"] }),
-    issue(85, { labels: ["ready-for-agent"], pullRequests: [{ number: 300, state: "OPEN" }] }),
+    issue(81, { issueType: "Feature", title: "Spec: no tickets" }),
+    issue(82, { issueType: "Feature", title: "Spec: with tickets", subIssues: [83], openSubIssues: [83] }),
+    issue(83, { issueType: "Task", labels: ["ready-for-agent"], parent: 82 }),
+    issue(84, { issueType: "Task", labels: ["ready-for-human"] }),
+    issue(85, { issueType: "Task", labels: ["ready-for-agent"], pullRequests: [{ number: 300, state: "OPEN" }] }),
   );
   assert.deepEqual(recommendations(snapshot), [
     [85, "Pull request #300 for #85 is the oldest waiting for review; reviews come first."],
@@ -325,7 +327,7 @@ test("each recommendation comes with a one-line reason", () => {
 
 test("sync: a card in the wrong column produces exactly one move, from its current Status to the planner's column", () => {
   const snapshot = snapshotOf(
-    issue(90, { labels: ["ready-for-agent"], boardItem: { status: "Backlog" } }),
+    issue(90, { issueType: "Task", labels: ["ready-for-agent"], boardItem: { status: "Backlog" } }),
     issue(91, { title: "Idea", boardItem: { status: "Backlog" } }),
   );
   assert.deepEqual(plan(snapshot).sync, [{ kind: "move", issue: 90, from: "Backlog", to: "Ready" }]);
@@ -333,7 +335,7 @@ test("sync: a card in the wrong column produces exactly one move, from its curre
 
 test("sync: an open issue missing from the board produces exactly one add, with the planner's column", () => {
   const snapshot = snapshotOf(
-    issue(92, { labels: ["ready-for-agent"], pullRequests: [{ number: 400, state: "OPEN" }] }),
+    issue(92, { issueType: "Task", labels: ["ready-for-agent"], pullRequests: [{ number: 400, state: "OPEN" }] }),
     issue(93, { title: "Idea", boardItem: { status: "Backlog" } }),
   );
   assert.deepEqual(plan(snapshot).sync, [{ kind: "add", issue: 92, to: "In review" }]);
@@ -343,10 +345,10 @@ test("sync: a board that already matches produces no actions", () => {
   const matching = plan({
     issues: [
       issue(94, { title: "Idea", boardItem: { status: "Backlog" } }),
-      issue(95, { labels: ["ready-for-agent"], parent: 97, boardItem: { status: "Ready" } }),
-      issue(96, { labels: ["ready-for-agent"], parent: 97, boardItem: { status: "In progress" } }),
-      issue(97, { title: "Spec: with tickets", subIssues: [95, 96], openSubIssues: [95, 96], boardItem: { status: "In progress" } }),
-      issue(98, { labels: ["ready-for-agent"], pullRequests: [{ number: 401, state: "OPEN" }], boardItem: { status: "In review" } }),
+      issue(95, { issueType: "Task", labels: ["ready-for-agent"], parent: 97, boardItem: { status: "Ready" } }),
+      issue(96, { issueType: "Task", labels: ["ready-for-agent"], parent: 97, boardItem: { status: "In progress" } }),
+      issue(97, { issueType: "Feature", title: "Spec: with tickets", subIssues: [95, 96], openSubIssues: [95, 96], boardItem: { status: "In progress" } }),
+      issue(98, { issueType: "Task", labels: ["ready-for-agent"], pullRequests: [{ number: 401, state: "OPEN" }], boardItem: { status: "In review" } }),
     ],
     branches: ["feat/96-started"],
   });
@@ -356,4 +358,69 @@ test("sync: a board that already matches produces no actions", () => {
 test("sync: a card on the board with no Status is moved from none to the planner's column", () => {
   const snapshot = snapshotOf(issue(99, { title: "Idea", boardItem: { status: null } }));
   assert.deepEqual(plan(snapshot).sync, [{ kind: "move", issue: 99, from: null, to: "Backlog" }]);
+});
+
+// Issue types (#41): the type alone decides whether an issue is a spec or a ticket.
+
+test("an untyped issue with a ready label is in Backlog, not Ready", () => {
+  assert.equal(columnOf(snapshotOf(issue(101, { labels: ["ready-for-agent"] })), 101), "Backlog");
+});
+
+test("an untyped issue with sub-issues is not a spec: it is in Backlog with the grilling command, never flagged ready to close", () => {
+  const card = cardOf(snapshotOf(issue(102, { subIssues: [103], openSubIssues: [] })), 102);
+  assert.deepEqual([card.isSpec, card.column, card.flags], [false, "Backlog", []]);
+  assert.match(card.command ?? "", /^\/mattpocock-skills:grill-with-docs #102\./);
+});
+
+test("an untyped issue In progress on its branch is not flagged ready to close, even with all its sub-issues closed", () => {
+  const snapshot = { issues: [issue(104, { subIssues: [105], openSubIssues: [] })], branches: ["feat/104-started"] };
+  const card = cardOf(snapshot, 104);
+  assert.deepEqual([card.column, card.flags], ["In progress", []]);
+});
+
+test("Feature and Bug specs: without tickets in Backlog with to-tickets, with tickets In progress with no click", () => {
+  const snapshot = snapshotOf(
+    issue(110, { issueType: "Feature" }),
+    issue(111, { issueType: "Bug" }),
+    issue(112, { issueType: "Feature", subIssues: [114], openSubIssues: [114] }),
+    issue(113, { issueType: "Bug", subIssues: [115], openSubIssues: [115] }),
+  );
+  const board = [110, 111, 112, 113].map((n) => {
+    const { isSpec, column, command } = cardOf(snapshot, n);
+    return [n, isSpec, column, command];
+  });
+  assert.deepEqual(board, [
+    [110, true, "Backlog", "/mattpocock-skills:to-tickets #110"],
+    [111, true, "Backlog", "/mattpocock-skills:to-tickets #111"],
+    [112, true, "In progress", null],
+    [113, true, "In progress", null],
+  ]);
+});
+
+test("Tasks: with ready-for-agent or ready-for-human they are Ready tickets; with no ready label they are in Backlog", () => {
+  const snapshot = snapshotOf(
+    issue(120, { issueType: "Task", labels: ["ready-for-agent"] }),
+    issue(121, { issueType: "Task", labels: ["ready-for-human"] }),
+    issue(122, { issueType: "Task", labels: ["needs-triage"] }),
+  );
+  const board = [120, 121, 122].map((n) => {
+    const { isSpec, column } = cardOf(snapshot, n);
+    return [n, isSpec, column];
+  });
+  assert.deepEqual(board, [
+    [120, false, "Ready"],
+    [121, false, "Ready"],
+    [122, false, "Backlog"],
+  ]);
+});
+
+test("an untyped issue titled Spec: is not a spec: it is an idea in Backlog with the grilling command", () => {
+  const card = cardOf(snapshotOf(issue(130, { title: "Spec: not typed yet" })), 130);
+  assert.deepEqual([card.isSpec, card.column], [false, "Backlog"]);
+  assert.match(card.command ?? "", /^\/mattpocock-skills:grill-with-docs #130\./);
+});
+
+test("a Feature spec labelled ready-for-agent is still a spec and never Ready", () => {
+  const card = cardOf(snapshotOf(issue(131, { issueType: "Feature", labels: ["ready-for-agent"] })), 131);
+  assert.deepEqual([card.isSpec, card.column, card.command], [true, "Backlog", "/mattpocock-skills:to-tickets #131"]);
 });

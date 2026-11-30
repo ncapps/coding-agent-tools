@@ -3,7 +3,7 @@
 // holds no column logic: that is the planner's.
 
 import { execFileSync } from "node:child_process";
-import type { PullRequestState, Snapshot, SnapshotIssue } from "./planner.ts";
+import type { IssueType, PullRequestState, Snapshot, SnapshotIssue } from "./planner.ts";
 
 const BOARD_QUERY = `
 query($owner: String!, $name: String!) {
@@ -47,6 +47,7 @@ query($owner: String!, $name: String!, $endCursor: String) {
         title
         state
         labels(first: 100) { nodes { name } }
+        issueType { name }
         parent { number }
         subIssues(first: 100) { nodes { number state } }
         blockedBy(first: 100) { nodes { number state } }
@@ -121,6 +122,7 @@ interface IssueNode {
   title: string;
   state: "OPEN" | "CLOSED";
   labels: { nodes: { name: string }[] };
+  issueType: { name: string } | null;
   parent: { number: number } | null;
   subIssues: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
   blockedBy: { nodes: { number: number; state: "OPEN" | "CLOSED" }[] };
@@ -201,6 +203,7 @@ function toSnapshotIssue(node: IssueNode, boardItem: BoardItem | undefined): Sna
     title: node.title,
     state: node.state,
     labels: node.labels.nodes.map((label) => label.name),
+    issueType: toIssueType(node.issueType),
     parent: node.parent?.number ?? null,
     subIssues: node.subIssues.nodes.map((sub) => sub.number),
     openSubIssues: node.subIssues.nodes.filter((sub) => sub.state === "OPEN").map((sub) => sub.number),
@@ -208,6 +211,12 @@ function toSnapshotIssue(node: IssueNode, boardItem: BoardItem | undefined): Sna
     pullRequests: node.closedByPullRequestsReferences.nodes.map((pr) => ({ number: pr.number, state: pr.state })),
     boardItem: boardItem === undefined ? null : { status: boardItem.status },
   };
+}
+
+/** The issue's type, or null when it has none. Any type other than Task, Feature or Bug plays no role, so it counts as none. */
+function toIssueType(type: { name: string } | null): IssueType {
+  const name = type?.name;
+  return name === "Task" || name === "Feature" || name === "Bug" ? name : null;
 }
 
 /** Local branches, plus `origin`'s branches read live (not from possibly stale remote-tracking refs). */

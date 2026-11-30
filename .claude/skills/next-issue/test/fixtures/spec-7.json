@@ -12,6 +12,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Feature",
       "parent": null,
       "subIssues": [
         11,
@@ -52,6 +53,7 @@
       "labels": [
         "needs-triage"
       ],
+      "issueType": null,
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -66,6 +68,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -80,6 +83,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -96,6 +100,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -112,6 +117,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -128,6 +134,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -144,6 +151,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -160,6 +168,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -176,6 +185,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -192,6 +202,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -208,6 +219,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -225,6 +237,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],
@@ -242,6 +255,7 @@
       "labels": [
         "ready-for-human"
       ],
+      "issueType": "Task",
       "parent": 7,
       "subIssues": [],
       "openSubIssues": [],

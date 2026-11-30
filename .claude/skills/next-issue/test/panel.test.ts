@@ -108,6 +108,7 @@ test("a spec whose tickets are all closed shows the ready-to-close flag", () => 
           title: "Spec: board",
           state: "OPEN",
           labels: [],
+          issueType: "Feature",
           parent: null,
           subIssues: [27, 28],
           openSubIssues: [],
