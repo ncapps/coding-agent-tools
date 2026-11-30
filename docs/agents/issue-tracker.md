@@ -14,6 +14,24 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 
+## Issue types
+
+The issue type records the issue's role. It is the only source of truth for whether an issue is a spec or a ticket: tools never infer the role from a title or from sub-issues.
+
+| Issue type | Role | Set by | Flag |
+|---|---|---|---|
+| Task | A ticket, every one: tickets under a Feature or Bug spec, and tickets with no spec | `to-tickets` | `--type Task` |
+| Feature | A spec for new behaviour | `to-spec` | `--type Feature` |
+| Bug | A spec for a fix | `to-spec` | `--type Bug` |
+| None | Not planned yet: an issue waiting to be grilled, or a deferred decision | Nobody | No `--type` |
+
+- **Ticket means Task.** The domain term stays "Ticket" (see `GLOSSARY.md`). The Task type is how a ticket is stored in GitHub.
+- **When a skill publishes a spec** (`to-spec`), it proposes Feature or Bug while it checks the test seams with the maintainer. The maintainer confirms or changes the type, and the spec is created with that `--type`.
+- **When a skill publishes tickets** (`to-tickets`), it creates each sub-issue with `--type Task`, whether its spec is a Feature or a Bug. A ticket's kind is read from its spec, not recorded on the ticket.
+- **When a skill files a deferred decision** at the end of a planning session, or files an idea, it sets no type. The issue waits untyped in Backlog for grilling.
+- **Specs keep the `ready-for-agent` label** that `to-spec` gives them. The factory picks up only Task-type issues labelled `ready-for-agent` ([ADR 0003](../adr/0003-factory-picks-up-task-issues.md)), so the label is harmless on a spec.
+- **Change a type**: `gh issue edit <number> --type <name>`, or `--remove-type` to make an issue untyped. Closed issues are left as they are.
+
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
