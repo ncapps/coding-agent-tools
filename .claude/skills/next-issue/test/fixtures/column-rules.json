@@ -20,6 +20,7 @@
       "boardItem": null,
       "state": "CLOSED",
       "labels": [],
+      "issueType": null,
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -34,6 +35,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -53,6 +55,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -72,6 +75,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -84,6 +88,7 @@
       "boardItem": null,
       "state": "OPEN",
       "labels": [],
+      "issueType": null,
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -98,6 +103,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -117,6 +123,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],
@@ -136,6 +143,7 @@
       "labels": [
         "ready-for-agent"
       ],
+      "issueType": "Task",
       "parent": null,
       "subIssues": [],
       "openSubIssues": [],

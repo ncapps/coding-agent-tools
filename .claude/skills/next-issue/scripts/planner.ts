@@ -15,6 +15,8 @@ export interface SnapshotIssue {
   title: string;
   state: "OPEN" | "CLOSED";
   labels: string[];
+  /** The issue's type, which records its role: Feature or Bug for a spec, Task for a ticket (once it has a ready label), null when not planned yet. */
+  issueType: IssueType;
   /** The parent issue's number, if this issue is a sub-issue. */
   parent: number | null;
   /** Sub-issue numbers, in order. */
@@ -28,6 +30,8 @@ export interface SnapshotIssue {
   /** The issue's item on the board, or null when the issue isn't on it. */
   boardItem: { status: string | null } | null;
 }
+
+export type IssueType = "Task" | "Feature" | "Bug" | null;
 
 export type PullRequestState = "OPEN" | "CLOSED" | "MERGED";
 
@@ -181,7 +185,7 @@ function flagsOf(issue: SnapshotIssue, column: Column): Flag[] {
  * An In review spec isn't flagged: merging its pull request closes it.
  */
 function isReadyToClose(issue: SnapshotIssue, column: Column): boolean {
-  return column === "In progress" && issue.subIssues.length > 0 && issue.openSubIssues.length === 0;
+  return column === "In progress" && isSpec(issue) && issue.subIssues.length > 0 && issue.openSubIssues.length === 0;
 }
 
 function issueNumbersInBranches(branches: string[]): Set<number> {
@@ -193,10 +197,9 @@ function issueNumbersInBranches(branches: string[]): Set<number> {
   return numbers;
 }
 
-/** A spec is an open issue that has sub-issues, or whose title starts with `Spec:`. */
+/** A spec is an open issue typed Feature or Bug. Its title and sub-issues don't count. */
 function isSpec(issue: SnapshotIssue): boolean {
-  if (issue.state !== "OPEN") return false;
-  return issue.subIssues.length > 0 || issue.title.trimStart().startsWith("Spec:");
+  return issue.state === "OPEN" && (issue.issueType === "Feature" || issue.issueType === "Bug");
 }
 
 /** What a click starts, by column. In progress and Done cards can't be clicked. */
@@ -230,13 +233,13 @@ function columnOf(issue: SnapshotIssue, hasBranch: boolean): Column {
   if (issue.state === "CLOSED") return "Done";
   if (issue.pullRequests.some((pr) => pr.state === "OPEN")) return "In review";
   if (hasBranch) return "In progress";
-  if (issue.subIssues.length > 0) return "In progress"; // An open issue with sub-issues is a spec.
+  if (isSpec(issue) && issue.subIssues.length > 0) return "In progress";
   if (isTicket(issue)) return "Ready";
   return "Backlog";
 }
 
-/** A ticket is an open issue that is not a spec and carries a ready label. */
+/** A ticket is an open issue typed Task that carries a ready label. */
 function isTicket(issue: SnapshotIssue): boolean {
-  if (issue.state !== "OPEN" || isSpec(issue)) return false;
+  if (issue.state !== "OPEN" || issue.issueType !== "Task") return false;
   return issue.labels.some((label) => READY_LABELS.includes(label));
 }
