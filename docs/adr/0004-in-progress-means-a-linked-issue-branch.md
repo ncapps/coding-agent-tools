@@ -44,4 +44,4 @@ The board reads the branch name. The link is there so the issue itself shows the
 - Starting work now pushes an empty branch first. A branch that only exists locally no longer counts.
 - Abandoned work stays In progress until its branch is deleted. Deleting the branch puts the ticket back in Ready or Blocked.
 - The factory's writer creates a branch at StageRun start. That is within the push permission it already holds, but it happens earlier than before. The Phase 1 spec must include it.
-- **(verify)** that a `UserPromptSubmit` hook receives the slash command's text, so it can spot `/mattpocock-skills:implement #N`. If it doesn't, the hook needs a different trigger.
+- A `UserPromptSubmit` hook receives the slash command's text as typed, so it can spot `/mattpocock-skills:implement #N`. Checked in a live session on 2026-12-01.
