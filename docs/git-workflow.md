@@ -30,6 +30,8 @@ There's one maintainer. Claude Code sessions do most of the commits. Claude comm
 | `test` | Tests only |
 | `ci` | CI workflows |
 
+A ticket's branch takes its type from its parent spec instead (see [Start a ticket](#start-a-ticket)).
+
 The same types are the only ones allowed in PR titles. The `factory/` prefix is reserved for branches the operator creates.
 
 ## One-time setup
@@ -59,11 +61,25 @@ echo "$(git config user.email) $(cat ~/.ssh/id_ed25519.pub)" >> ~/.ssh/allowed_s
 git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
 ```
 
+## Start a ticket
+
+Work on a ticket starts by creating its branch on GitHub, linked to the issue, before any code is written. The board shows the ticket In progress once GitHub has that branch ([ADR 0004](adr/0004-in-progress-means-a-linked-issue-branch.md)).
+
+```sh
+gh issue develop 12 --name feat/12-stage-run-status --checkout
+```
+
+- **Type:** from the ticket's parent spec's issue type. Feature → `feat`, Bug → `fix`. No parent spec → `feat`.
+- **Slug:** the ticket's title, kebab-cased, first five words.
+- If the branch is already on GitHub, `gh issue develop` checks it out.
+
+In a Claude Code session, the project hook `.claude/hooks/start-ticket.sh` does this for you. A prompt starting `/mattpocock-skills:implement #N` creates and checks out the branch before the skill runs. If the hook can't, it blocks the prompt and says why. Other prompts are untouched. The hook needs `gh` and `jq` on the `PATH`.
+
 ## Day to day
 
 ```sh
 git switch main && git pull --ff-only
-git switch -c feat/12-stage-run-status
+gh issue develop 12 --name feat/12-stage-run-status --checkout
 
 # work, then commit (hooks run markdownlint and gitleaks on staged files)
 git commit -m "feat: add StageRun status conditions"
@@ -94,7 +110,8 @@ git fetch origin && git rebase origin/main && git push --force-with-lease
 Each Claude Code session gets its own worktree and branch, so sessions never share a working tree.
 
 ```sh
-git worktree add ../coding-agent-tools-12 -b feat/12-stage-run-status origin/main
+gh issue develop 12 --name feat/12-stage-run-status
+git fetch origin && git worktree add ../coding-agent-tools-12 feat/12-stage-run-status
 cd ../coding-agent-tools-12 && mise install && lefthook install && claude
 
 git worktree list

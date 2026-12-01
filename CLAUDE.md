@@ -36,6 +36,7 @@ Each product picks its own language and toolchain.
 | `architect/` | The architect (from slice 1) |
 | `docs/adr/` | Architecture decision records |
 | `docs/git-workflow.md` | Branching, worktrees, PRs, merging, CI checks |
+| `.claude/hooks/` | Project Claude Code hooks, such as the one that starts a ticket's branch |
 
 Before proposing a change, check `docs/design-history.md` so you don't re-propose something already rejected.
 
