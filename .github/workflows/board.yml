@@ -1,0 +1,55 @@
+# Board sync: recomputes every card's column from GitHub data and writes it to
+# the board (.github/board). A run is a full sync, so it gives the same result
+# however many times it runs, and any trigger can stand in for any other.
+# Tool versions match .mise.toml; change both together.
+# What it needs (BOARD_TOKEN) and how failures surface: docs/git-workflow.md.
+name: board
+
+on:
+  issues:
+    types: [opened, closed, reopened, labeled, unlabeled, typed, untyped]
+  pull_request:
+    # edited: a closing reference in the body can change.
+    types: [opened, reopened, closed, edited]
+  # Branches only; tag events are skipped by the job's `if`.
+  create:
+  delete:
+  # Blocked-by edges and sub-issue changes have no Actions trigger.
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    name: sync
+    # Skip pull requests from forks, so BOARD_TOKEN never runs beside outside
+    # code; the schedule catches their changes. Skip tag create and delete.
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+      && ((github.event_name != 'create' && github.event_name != 'delete') || github.event.ref_type == 'branch')
+    # On the job, not the workflow, so a skipped run never replaces a pending
+    # sync. A newer pending run replaces an older one; the running one finishes.
+    concurrency:
+      group: board
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Run main's scripts, not a branch's or a PR's. This workflow file
+          # itself still comes from the triggering ref.
+          ref: main
+          persist-credentials: false
+      # The scripts import only Node built-ins, so there is nothing to install.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26.13.1
+      - name: Sync the board
+        run: node .github/board/scripts/main.ts
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
