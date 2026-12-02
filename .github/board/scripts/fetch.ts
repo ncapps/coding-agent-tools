@@ -8,14 +8,12 @@ import type { IssueState, IssueType, PullRequestState, Snapshot, SnapshotIssue }
 const BOARD_QUERY = `
 query($owner: String!, $name: String!) {
   repository(owner: $owner, name: $name) {
-    url
     projectsV2(first: 10) {
       totalCount
       nodes {
         id
         number
         title
-        owner { ... on User { login } ... on Organization { login } }
         field(name: "Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
       }
     }
@@ -43,6 +41,7 @@ query($owner: String!, $name: String!, $endCursor: String) {
     issues(first: 50, after: $endCursor, states: OPEN, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
+        id
         number
         title
         state
@@ -62,15 +61,13 @@ export interface Board {
   id: string;
   number: number;
   title: string;
-  /** Login of the user or organization that owns the project. */
-  owner: string;
-  /** The repo's URL; an issue's URL is `<repositoryUrl>/issues/<N>`. */
-  repositoryUrl: string;
   statusFieldId: string;
   /** Status option IDs by option name, e.g. `Ready`. */
   statusOptions: Map<string, string>;
   /** Board item IDs by issue number, for this repo's issues on the board. */
   itemIds: Map<number, string>;
+  /** Issue node IDs by issue number, for this repo's open issues, so the syncer can add them to the board. */
+  issueIds: Map<number, string>;
 }
 
 interface Repo {
@@ -87,14 +84,12 @@ export interface Fetched {
 interface BoardPage {
   data: {
     repository: {
-      url: string;
       projectsV2: {
         totalCount: number;
         nodes: {
           id: string;
           number: number;
           title: string;
-          owner: { login: string };
           field: { id: string; options: { id: string; name: string }[] } | Record<string, never> | null;
         }[];
       };
@@ -117,6 +112,7 @@ interface ItemsPage {
 }
 
 interface IssueNode {
+  id: string;
   number: number;
   title: string;
   state: IssueState;
@@ -145,8 +141,10 @@ interface BoardItem {
 export function fetchSnapshot(cwd: string = process.cwd()): Fetched {
   const repo = currentRepo(cwd);
   const { board, items } = fetchBoard(repo, cwd);
-  const issues = fetchOpenIssues(repo, cwd).map((node) => toSnapshotIssue(node, items.get(node.number)));
-  return { snapshot: { issues, branches: fetchBranches(repo, cwd) }, board };
+  const nodes = fetchOpenIssues(repo, cwd);
+  const issues = nodes.map((node) => toSnapshotIssue(node, items.get(node.number)));
+  const issueIds = new Map(nodes.map((node) => [node.number, node.id]));
+  return { snapshot: { issues, branches: fetchBranches(repo, cwd) }, board: { ...board, issueIds } };
 }
 
 function currentRepo(cwd: string): Repo {
@@ -157,9 +155,9 @@ function currentRepo(cwd: string): Repo {
   return { owner: view.owner.login, name: view.name };
 }
 
-function fetchBoard(repo: Repo, cwd: string): { board: Board; items: Map<number, BoardItem> } {
+function fetchBoard(repo: Repo, cwd: string): { board: Omit<Board, "issueIds">; items: Map<number, BoardItem> } {
   const page = JSON.parse(graphql(BOARD_QUERY, { ...repo }, cwd)) as BoardPage;
-  const { url: repositoryUrl, projectsV2 } = page.data.repository;
+  const { projectsV2 } = page.data.repository;
   const slug = `${repo.owner}/${repo.name}`;
   if (projectsV2.totalCount === 0) {
     throw new Error(`No GitHub project is linked to ${slug}, so there is no board to sync. Link the board to the repo, then run the board sync again.`);
@@ -173,12 +171,10 @@ function fetchBoard(repo: Repo, cwd: string): { board: Board; items: Map<number,
     throw new Error(`The project linked to ${slug}, #${project.number} ${project.title}, has no single-select Status field, so it can't be the board.`);
   }
   const items = fetchBoardItems(project.id, slug, cwd);
-  const board: Board = {
+  const board: Omit<Board, "issueIds"> = {
     id: project.id,
     number: project.number,
     title: project.title,
-    owner: project.owner.login,
-    repositoryUrl,
     statusFieldId: project.field.id,
     statusOptions: new Map(project.field.options.map((option) => [option.name, option.id])),
     itemIds: new Map([...items].map(([number, item]) => [number, item.id])),

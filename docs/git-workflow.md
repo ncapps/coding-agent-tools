@@ -140,7 +140,24 @@ The repo only allows squash merges. The commit title is the PR title. The body i
 | `gitleaks` | gitleaks over the PR's commits | `gitleaks git --redact .` |
 | `board` | Typecheck and `node:test` for the board sync's planner | `npm run typecheck && npm test` in `.github/board` |
 
-Actions are pinned to full commit SHAs. Tool versions in `pr.yml` match `.mise.toml`; change both together. A required check matches by job name, so renaming a job means updating the ruleset in the same change.
+Actions are pinned to full commit SHAs. Tool versions in `pr.yml` and `board.yml` match `.mise.toml`; change them together. A required check matches by job name, so renaming a job means updating the ruleset in the same change.
+
+## Board sync
+
+`.github/workflows/board.yml` keeps the board up to date. It runs the board sync (`.github/board`), which recomputes every card's column from GitHub data and writes it to the board. It runs when an issue, pull request or branch changes, every 15 minutes, and by hand from the Actions tab. The workflow file lists the exact events.
+
+- **Needs** the repo secret `BOARD_TOKEN`: a classic personal access token with only the `project` scope. `GITHUB_TOKEN` can't reach a user-owned project, so the workflow's own token only reads the repo.
+- **Not for forks.** Pull requests from forks don't run the sync, so the secret never runs beside outside code. The schedule picks up their changes.
+- **One run at a time.** Runs share the concurrency group `board`. A newer pending run replaces an older one.
+- **Main's scripts.** The sync checks out `main`, whatever triggered it. The workflow file itself comes from the triggering ref.
+- **Failures** email whoever triggered the run. Scheduled runs belong to whoever last changed the cron line, the maintainer, so a broken sync reaches them. **(verify)**
+- **The schedule stops** after 60 days with no activity in a public repo. Re-enable it from the Actions tab. **(verify)**
+
+Run it locally with `gh` signed in to an account that can write to the board:
+
+```sh
+node .github/board/scripts/main.ts
+```
 
 ## Repository settings
 
@@ -152,3 +169,4 @@ Applied by the maintainer with `gh api`, not by agents.
 | Merge methods | Squash only; title from PR title, body from commit messages |
 | Head branches | Deleted after merge |
 | Secret scanning | On, with push protection |
+| `BOARD_TOKEN` secret | Classic PAT, `project` scope only, expires after one year |
